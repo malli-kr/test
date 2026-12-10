@@ -29,7 +29,7 @@ tools {
         stage('Docker Image Build') {
             steps {
                 echo 'Building Docker image...'
-                bat 'docker build -t abhilashm10/jenkin-docker:build-%BUILD_NUMBER% .'
+                bat 'docker build -t ma11i/jenkin-docker:build-%BUILD_NUMBER% .'
             }
         }
 
