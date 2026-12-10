@@ -1,6 +1,10 @@
-
-    pipeline {
+```groovy
+pipeline {
     agent any
+
+    options {
+        skipDefaultCheckout(true)
+    }
 
     tools {
         maven 'Maven'
@@ -9,6 +13,8 @@
     environment {
         DOCKER_IMAGE = "ma11i/jenkin-docker"
         IMAGE_TAG = "build-${BUILD_NUMBER}"
+
+        PATH+DOCKER = 'C:\\Users\\Student-A\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin'
     }
 
     stages {
@@ -16,8 +22,7 @@
         stage('Checkout') {
             steps {
                 echo 'Downloading source code from GitHub...'
-                git branch: 'main',
-                    url: 'https://github.com/malli-kr/test.git'
+                checkout scm
             }
         }
 
@@ -28,17 +33,26 @@
             }
         }
 
+        stage('Check Docker') {
+            steps {
+                echo 'Checking Docker installation...'
+                bat 'where docker'
+                bat 'docker --version'
+                bat 'docker version'
+            }
+        }
+
         stage('Docker Image Build') {
             steps {
                 echo 'Building Docker image...'
-                bat 'docker build -t %DOCKER_IMAGE%:%IMAGE_TAG% .'
+                bat 'docker build -f dockerfile -t "%DOCKER_IMAGE%:%IMAGE_TAG%" .'
             }
         }
 
         stage('Docker Image Tagging') {
             steps {
                 echo 'Tagging Docker image...'
-                bat 'docker tag %DOCKER_IMAGE%:%IMAGE_TAG% %DOCKER_IMAGE%:latest'
+                bat 'docker tag "%DOCKER_IMAGE%:%IMAGE_TAG%" "%DOCKER_IMAGE%:latest"'
             }
         }
 
@@ -52,10 +66,10 @@
                     )
                 ]) {
                     bat '''
-                        @echo off
                         echo %DOCKER_PASSWORD%| docker login -u %DOCKER_USERNAME% --password-stdin
 
                         docker push %DOCKER_IMAGE%:%IMAGE_TAG%
+
                         docker push %DOCKER_IMAGE%:latest
 
                         docker logout
@@ -67,11 +81,16 @@
 
     post {
         success {
-            echo 'Docker image successfully pushed to Docker Hub!'
+            echo 'SUCCESS: Docker image pushed to Docker Hub!'
         }
 
         failure {
-            echo 'Pipeline failed. Check Jenkins Console Output.'
+            echo 'FAILURE: Check Jenkins Console Output.'
+        }
+
+        always {
+            echo 'Jenkins pipeline execution completed.'
         }
     }
 }
+```
