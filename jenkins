@@ -1,6 +1,10 @@
 
-pipeline {
+    pipeline {
     agent any
+
+    tools {
+        maven 'Maven'
+    }
 
     environment {
         DOCKER_IMAGE = "ma11i/jenkin-docker"
