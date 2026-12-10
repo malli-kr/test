@@ -18,11 +18,13 @@ tools {
         }
 
         stage('Application Build') {
-            steps {
-                echo 'Building Java application...'
-                bat 'mvn clean package'
-            }
-        }
+    steps {
+        echo 'Checking Maven installation...'
+        bat 'where mvn'
+        bat 'mvn -version'
+        bat 'mvn clean package'
+    }
+}
 
         stage('Docker Image Build') {
             steps {
